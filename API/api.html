@@ -2,17 +2,27 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
+  <!-- Чтобы сайт нормально выглядел на телефоне -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Покемончики</title>
-  <link rel="stylesheet" href="api.css">
+  <title>Покедекс</title>
+  <!-- Подключаем стили -->
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Покемончики</h1>
+  <h1>Покедекс</h1>
 
   <input id="search" type="text" placeholder="Поиск покемона...">
 
+  <!-- Вкладки: все покемоны или только избранные -->
+  <div id="tabs">
+    <button id="tab-all" class="tab active">Все</button>
+    <button id="tab-fav" class="tab">Избранное (<span id="fav-count">0</span>)</button>
+  </div>
+
+  <!-- Сюда JavaScript добавит карточки -->
   <div id="grid"></div>
 
+  <!-- Модальное окно: тёмный фон, а внутри белый блок -->
   <div id="modal">
     <div class="modal-box">
       <button id="close-btn">Закрыть</button>
@@ -20,6 +30,6 @@
     </div>
   </div>
 
-  <script src="api.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
