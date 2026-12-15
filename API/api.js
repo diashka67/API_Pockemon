@@ -1,12 +1,30 @@
+// Адрес API, откуда берём данные
 const API = 'https://pokeapi.co/api/v2';
 
+// Находим нужные элементы на странице
 const grid = document.getElementById('grid');
 const search = document.getElementById('search');
 const modal = document.getElementById('modal');
 const detail = document.getElementById('detail');
 const closeBtn = document.getElementById('close-btn');
+const tabAll = document.getElementById('tab-all');
+const tabFav = document.getElementById('tab-fav');
+const favCount = document.getElementById('fav-count');
 
+// Здесь будет список всех покемонов
 let allPokemon = [];
+
+// Какая вкладка открыта: false = все, true = избранное
+let onlyFavorites = false;
+
+// Избранные покемоны (список имён). Достаём из памяти браузера,
+// чтобы после перезагрузки страницы они не пропадали
+let favorites = [];
+try {
+  favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+} catch (error) {
+  favorites = [];
+}
 
 
 // Скачивает данные по ссылке и превращает их в объект
@@ -29,7 +47,7 @@ async function loadList() {
   try {
     const data = await getData(API + '/pokemon?limit=2000');
     allPokemon = data.results; // у каждого есть name и url
-    showCards(allPokemon);
+    updateList();
   } catch (error) {
     grid.innerHTML = 'Не удалось загрузить список покемонов.';
     console.error(error);
@@ -37,25 +55,84 @@ async function loadList() {
 }
 
 
+// Выбирает нужных покемонов (по вкладке и поиску) и показывает их
+function updateList() {
+  const text = search.value.trim().toLowerCase();
+
+  // Оставляем только тех, в чьём имени есть введённый текст
+  let list = allPokemon.filter(pokemon => pokemon.name.includes(text));
+
+  // Если открыта вкладка "Избранное", оставляем только избранных
+  if (onlyFavorites) {
+    list = list.filter(pokemon => favorites.includes(pokemon.name));
+  }
+
+  // Обновляем число на вкладке
+  favCount.textContent = favorites.length;
+
+  showCards(list);
+}
+
+
+// Добавляет покемона в избранное или убирает оттуда
+function toggleFavorite(name) {
+  if (favorites.includes(name)) {
+    // Уже в избранном: оставляем всех, кроме него
+    favorites = favorites.filter(item => item !== name);
+  } else {
+    // Ещё нет: добавляем в конец списка
+    favorites.push(name);
+  }
+
+  // Сохраняем в память браузера
+  try {
+    localStorage.setItem('favorites', JSON.stringify(favorites));
+  } catch (error) {
+    console.error(error);
+  }
+
+  updateList();
+}
+
+
 // Рисует карточки для переданного списка
 function showCards(list) {
   grid.innerHTML = ''; // очищаем старые карточки
+
+  // Если показывать нечего, пишем подсказку
+  if (list.length === 0) {
+    grid.innerHTML = onlyFavorites
+      ? 'Пока ничего нет. Нажмите на сердечко у покемона, чтобы добавить его сюда.'
+      : 'Ничего не найдено.';
+    return;
+  }
 
   for (const pokemon of list) {
     // url выглядит так: .../pokemon/25/
     // Делим его по "/" и берём предпоследний кусочек: это номер
     const id = pokemon.url.split('/').at(-2);
 
+    // Этот покемон в избранном?
+    const isFav = favorites.includes(pokemon.name);
+
     const card = document.createElement('div');
     card.className = 'card';
 
     // loading="lazy": картинка грузится, только когда до неё долистали
+    // Сердечко: закрашенное, если в избранном, и пустое, если нет
     card.innerHTML = `
+      <button class="heart ${isFav ? 'active' : ''}">${isFav ? '♥' : '♡'}</button>
       <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png" alt="${pokemon.name}" loading="lazy">
       <div>${pokemon.name}</div>
     `;
 
-    // По клику открываем подробности
+    // По клику на сердечко меняем избранное
+    card.querySelector('.heart').addEventListener('click', event => {
+      event.stopPropagation(); // чтобы не открылось окно с подробностями
+      toggleFavorite(pokemon.name);
+    });
+
+    // По клику на остальную карточку открываем подробности
     card.addEventListener('click', () => showDetail(pokemon.url));
 
     grid.appendChild(card);
@@ -102,13 +179,21 @@ async function showDetail(url) {
 
 
 // Поиск: срабатывает при каждом изменении текста в поле
-search.addEventListener('input', () => {
-  const text = search.value.trim().toLowerCase();
+search.addEventListener('input', updateList);
 
-  // Оставляем только тех, в чьём имени есть введённый текст
-  const found = allPokemon.filter(pokemon => pokemon.name.includes(text));
+// Переключение вкладок
+tabAll.addEventListener('click', () => {
+  onlyFavorites = false;
+  tabAll.classList.add('active');
+  tabFav.classList.remove('active');
+  updateList();
+});
 
-  showCards(found);
+tabFav.addEventListener('click', () => {
+  onlyFavorites = true;
+  tabFav.classList.add('active');
+  tabAll.classList.remove('active');
+  updateList();
 });
 
 
@@ -126,4 +211,5 @@ modal.addEventListener('click', event => {
 });
 
 
+// Запускаем загрузку при открытии страницы
 loadList();
