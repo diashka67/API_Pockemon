@@ -34,6 +34,30 @@ h1 {
   border-color: #e3350d;
 }
 
+/* Вкладки "Все" и "Избранное" */
+#tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.tab {
+  padding: 8px 18px;
+  border: 2px solid #e3350d;
+  border-radius: 20px;
+  background: white;
+  color: #e3350d;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Выбранная вкладка закрашена */
+.tab.active {
+  background: #e3350d;
+  color: white;
+}
+
 /* Сетка: колонок столько, сколько помещается по ширине */
 #grid {
   display: grid;
@@ -53,6 +77,33 @@ h1 {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
   cursor: pointer;
   transition: transform 0.2s;
+}
+
+/* Карточка — опорная точка для сердечка в углу */
+.card {
+  position: relative;
+}
+
+/* Кнопка-сердечко в правом верхнем углу карточки */
+.heart {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: none;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: #bbb;
+  cursor: pointer;
+}
+
+.heart:hover {
+  color: #e3350d;
+}
+
+/* Покемон в избранном: красное сердечко */
+.heart.active {
+  color: #e3350d;
 }
 
 /* При наведении карточка чуть приподнимается */
